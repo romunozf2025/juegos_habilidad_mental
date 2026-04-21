@@ -1,0 +1,366 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem;font-family:var(--font-sans)}
+.stage{display:none}.stage.active{display:block}
+.stage-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem;padding-bottom:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.stage-badge{background:#7C3AED;color:#fff;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500}
+.stage-title{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.progress-bar{display:flex;gap:6px;margin-bottom:1.5rem}
+.pb-step{flex:1;height:5px;border-radius:3px;background:var(--color-border-tertiary);transition:background .3s}
+.pb-step.done{background:#7C3AED}.pb-step.act{background:#A78BFA}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;padding:10px 12px;background:var(--color-background-secondary);border-radius:8px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-primary)}
+.leg-sq{width:22px;height:22px;border:1.5px solid #888;border-radius:3px}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.5rem;align-items:center}
+.pal-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s}
+.pal-dot.sel{border-color:var(--color-text-primary);transform:scale(1.2)}
+.sel-info{font-size:12px;color:var(--color-text-secondary);margin-bottom:.8rem;min-height:18px}
+.cell-grid{display:grid;gap:10px;margin-bottom:1.2rem}
+.cell{display:flex;flex-direction:column;align-items:center;gap:5px}
+.sq{width:54px;height:54px;border:2.5px solid #555;border-radius:4px;cursor:pointer;background:#fff;transition:border .15s,transform .15s;display:flex;align-items:center;justify-content:center}
+.sq:hover{transform:scale(1.05)}
+.arrow-lbl{font-size:22px;color:var(--color-text-primary);line-height:1}
+.shape-cell{display:flex;align-items:center;justify-content:center;cursor:pointer;width:46px;height:46px;border-radius:4px;border:2px solid transparent;transition:border .15s,transform .15s}
+.shape-cell:hover{transform:scale(1.08)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+.shake{animation:shake .35s;border-color:#DC2626 !important;box-shadow:0 0 0 2px #FCA5A5}
+.pop-ok{animation:pop .25s}
+.wrong-flash{border-color:#DC2626 !important}
+.ok-border{border-color:#16A34A !important}
+.inline-err{display:inline-block;margin-left:8px;font-size:12px;color:#991B1B;background:#FEE2E2;border-radius:6px;padding:2px 8px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none}
+.inline-err.show{opacity:1}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.75rem}
+.btn-check{padding:9px 20px;background:#7C3AED;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500}
+.btn-check:hover{background:#6D28D9}
+.btn-reset{padding:9px 16px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;cursor:pointer;font-size:14px}
+.msg{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:500;margin-top:8px;display:none}
+.msg.show{display:block}
+.msg.err{background:#FEE2E2;color:#991B1B;border:0.5px solid #FCA5A5}
+.msg.ok{background:#DCFCE7;color:#166534;border:0.5px solid #86EFAC}
+.msg.warn{background:#FEF9C3;color:#854D0E;border:0.5px solid #FDE047}
+.next-btn{padding:10px 24px;background:#16A34A;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;margin-top:10px;display:none}
+.next-btn.show{display:inline-block}.next-btn:hover{background:#15803D}
+.score-row{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px}
+.g4-grid-wrap{position:relative;display:inline-block;margin-bottom:1.2rem}
+.g4-grid{display:grid;grid-template-columns:repeat(4,1fr);border:2.5px solid #555;border-radius:4px;overflow:hidden;width:224px;height:224px}
+.g4-cell{border:1px solid #aaa;cursor:pointer;transition:background .15s;background:#fff}
+.g4-cell:hover{background:#F3E8FF}
+.inner-box{position:absolute;border:2.5px solid #555;border-radius:2px;pointer-events:none}
+.ans-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.ans-inp{padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:8px;font-size:18px;width:70px;text-align:center;background:var(--color-background-primary);color:var(--color-text-primary)}
+.finish-screen{text-align:center;padding:2rem 1rem}
+.finish-title{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem}
+.finish-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.trophy{font-size:52px;margin-bottom:1rem}
+</style>
+
+<div class="wrap">
+<div class="progress-bar" id="pbar">
+  <div class="pb-step act" id="pb0"></div>
+  <div class="pb-step" id="pb1"></div>
+  <div class="pb-step" id="pb2"></div>
+  <div class="pb-step" id="pb3"></div>
+</div>
+
+<!-- STAGE 1 -->
+<div class="stage active" id="s0">
+  <div class="stage-header">
+    <span class="stage-badge">Etapa 1 de 4</span>
+    <span class="stage-title">Colorea los cuadros según la flecha</span>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-sq" style="background:#4FC3F7"></div>↑ Azul</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#81C784"></div>↓ Verde</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#FFD54F"></div>← Amarillo</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#FF8A65"></div>→ Naranja</div>
+  </div>
+  <div class="palette" id="s0-pal"></div>
+  <p class="sel-info" id="s0-info">Selecciona un color de la paleta</p>
+  <div class="score-row" id="s0-score">Correctos: 0 / 15</div>
+  <div class="cell-grid" style="grid-template-columns:repeat(5,1fr)" id="s0-grid"></div>
+  <div class="msg" id="s0-msg"></div>
+  <button class="next-btn" id="s0-next" onclick="goStage(1)">Siguiente etapa →</button>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage" id="s1">
+  <div class="stage-header">
+    <span class="stage-badge">Etapa 2 de 4</span>
+    <span class="stage-title">Colorea las formas según su tipo</span>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><svg width="16" height="16"><polygon points="8,1 15,15 1,15" fill="#81C784"/></svg>Triángulo = Verde</div>
+    <div class="leg-item"><svg width="16" height="16"><polygon points="8,1 15,8 8,15 1,8" fill="#FFD54F"/></svg>Estrella = Amarillo</div>
+    <div class="leg-item"><svg width="16" height="16"><polygon points="8,1 15,8 8,15 1,8" fill="#F06292"/></svg>Rombo = Rosa</div>
+    <div class="leg-item"><svg width="16" height="16"><polygon points="1,1 15,8 1,15" fill="#4FC3F7"/></svg>Tri. inv = Azul</div>
+    <div class="leg-item"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#CE93D8"/></svg>Círculo = Morado</div>
+  </div>
+  <div class="palette" id="s1-pal"></div>
+  <p class="sel-info" id="s1-info">Selecciona un color de la paleta</p>
+  <div class="score-row" id="s1-score">Correctos: 0 / 40</div>
+  <div class="cell-grid" style="grid-template-columns:repeat(8,1fr)" id="s1-grid"></div>
+  <div class="msg" id="s1-msg"></div>
+  <button class="next-btn" id="s1-next" onclick="goStage(2)">Siguiente etapa →</button>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage" id="s2">
+  <div class="stage-header">
+    <span class="stage-badge">Etapa 3 de 4</span>
+    <span class="stage-title">Colorea las flechas según su dirección</span>
+  </div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-sq" style="background:#EF5350"></div>↑ Rojo</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#1E88E5"></div>↓ Azul</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#FFD54F"></div>← Amarillo</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#4FC3F7"></div>→ Celeste</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#FF8A65"></div>↔ Naranja</div>
+  </div>
+  <div class="palette" id="s2-pal"></div>
+  <p class="sel-info" id="s2-info">Selecciona un color de la paleta</p>
+  <div class="score-row" id="s2-score">Correctos: 0 / 40</div>
+  <div class="cell-grid" style="grid-template-columns:repeat(8,1fr)" id="s2-grid"></div>
+  <div class="msg" id="s2-msg"></div>
+  <button class="next-btn" id="s2-next" onclick="goStage(3)">Siguiente etapa →</button>
+</div>
+
+<!-- STAGE 4 -->
+<div class="stage" id="s3">
+  <div class="stage-header">
+    <span class="stage-badge">Etapa 4 de 4</span>
+    <span class="stage-title">¿Cuántos cuadros hay en la imagen?</span>
+  </div>
+  <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">Colorea los cuadros que identifiques y luego escribe el total.</p>
+  <div class="g4-grid-wrap">
+    <div class="g4-grid" id="s3-grid"></div>
+    <div class="inner-box" style="left:56px;top:28px;width:56px;height:56px"></div>
+    <div class="inner-box" style="left:56px;top:140px;width:56px;height:56px"></div>
+  </div>
+  <div class="ans-row">
+    <span style="font-size:15px;color:var(--color-text-primary)">Total de cuadros:</span>
+    <input type="number" class="ans-inp" id="s3-ans" placeholder="?" min="1" max="60">
+    <button class="btn-check" onclick="checkS3()">Verificar</button>
+    <button class="btn-reset" onclick="resetS3()">Reiniciar</button>
+  </div>
+  <div class="msg" id="s3-msg"></div>
+  <button class="next-btn" id="s3-next" onclick="goFinish()">Ver resultado final →</button>
+</div>
+
+<!-- FINISH -->
+<div class="stage" id="sf">
+  <div class="finish-screen">
+    <div class="trophy">🏆</div>
+    <div class="finish-title">¡Completaste todos los ejercicios!</div>
+    <div class="finish-sub">Excelente trabajo. Has entrenado memoria, atención y reconocimiento visual.</div>
+    <button class="btn-check" onclick="restartAll()">Volver a empezar</button>
+  </div>
+</div>
+</div>
+
+<script>
+const MAP0={'↑':'#4FC3F7','↓':'#81C784','←':'#FFD54F','→':'#FF8A65'};
+const ARR0=['↑','↓','↑','→','→','→','↑','←','←','↓','→','↑','←','←','↓'];
+const COLS0=[{h:'#4FC3F7',l:'Azul'},{h:'#81C784',l:'Verde'},{h:'#FFD54F',l:'Amarillo'},{h:'#FF8A65',l:'Naranja'}];
+
+const SHAPES=['tri','star','sq','dia','circ','dia','circ','tri','dia','tri_inv','circ','star','tri','tri_inv','circ','tri_inv','sq','star','sq','star','tri','circ','sq','dia','star','dia','tri','star','dia','tri','star','tri_inv','tri_inv','star','circ','tri','star','circ','dia','tri'];
+const MAP1={tri:'#81C784',star:'#FFD54F',dia:'#F06292',tri_inv:'#4FC3F7',circ:'#CE93D8',sq:'#FFD54F'};
+const COLS1=[{h:'#81C784',l:'Verde'},{h:'#FFD54F',l:'Amarillo'},{h:'#F06292',l:'Rosa'},{h:'#4FC3F7',l:'Azul'},{h:'#CE93D8',l:'Morado'}];
+
+const DIRS=['r','u','d','l','r','d','b','d','b','r','l','u','d','r','d','r','r','u','l','r','b','l','l','u','u','r','l','u','d','u','b','l','d','b','d','r','d','r','u','d'];
+const MAP2={u:'#EF5350',d:'#1E88E5',l:'#FFD54F',r:'#4FC3F7',b:'#FF8A65'};
+const COLS2=[{h:'#EF5350',l:'Rojo'},{h:'#1E88E5',l:'Azul'},{h:'#FFD54F',l:'Amarillo'},{h:'#4FC3F7',l:'Celeste'},{h:'#FF8A65',l:'Naranja'}];
+
+let sel=[null,null,null];
+let correct=[0,0,0];
+let done=[{},{}];
+
+function makePal(pid,cols,si){
+  const el=document.getElementById(pid);el.innerHTML='';
+  cols.forEach(c=>{
+    const d=document.createElement('div');d.className='pal-dot';d.style.background=c.h;d.title=c.l;
+    d.onclick=()=>{
+      el.querySelectorAll('.pal-dot').forEach(x=>x.classList.remove('sel'));
+      d.classList.add('sel');sel[si]=c;
+      document.getElementById('s'+si+'-info').textContent='Color: '+c.l+' — haz clic en cada figura';
+    };
+    el.appendChild(d);
+  });
+}
+
+function flashShake(el){
+  el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  setTimeout(()=>el.classList.remove('shake'),400);
+}
+
+function showInlineErr(el,txt){
+  let err=el.querySelector('.inline-err');
+  if(!err){err=document.createElement('span');err.className='inline-err';el.appendChild(err);}
+  err.textContent=txt;err.classList.add('show');
+  clearTimeout(err._t);err._t=setTimeout(()=>err.classList.remove('show'),2000);
+}
+
+function updateScore(si,total){
+  document.getElementById('s'+si+'-score').textContent='Correctos: '+correct[si]+' / '+total;
+  if(correct[si]===total){
+    showMsg('s'+si+'-msg','¡Perfecto! Todos correctos. Pasando a la siguiente etapa...','ok');
+    document.getElementById('s'+si+'-next').className='next-btn show';
+    setTimeout(()=>{if(si<3)goStage(si+1);},2000);
+  }
+}
+
+function showMsg(id,txt,type){
+  const el=document.getElementById(id);el.textContent=txt;el.className='msg show '+type;
+}
+
+function shapeSVG(type,fill,size){
+  size=size||40;const h=size/2;const f=fill||'none';const sk=fill&&fill!=='none'?fill:'#555';
+  if(type==='tri')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${h},3 ${size-3},${size-3} 3,${size-3}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='tri_inv')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="3,3 ${size-3},3 ${h},${size-3}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='circ')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${h}" cy="${h}" r="${h-3}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='sq')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect x="3" y="3" width="${size-6}" height="${size-6}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='dia')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${h},3 ${size-3},${h} ${h},${size-3} 3,${h}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='star'){return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${h},3 ${h+5},${h-5} ${size-3},${h} ${h+5},${h+5} ${h},${size-3} ${h-5},${h+5} 3,${h} ${h-5},${h-5}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;}
+  return'';
+}
+
+function arrowSVG(type,fill,size){
+  size=size||38;const h=size/2;const f=fill||'none';const sk=fill&&fill!=='none'?fill:'#555';
+  const t=10,e=size-3,b=size-10;
+  if(type==='u')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${h},3 ${e},${h} ${b},${h} ${b},${e} ${t},${e} ${t},${h} 3,${h}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='d')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${h},${e} ${e},${h} ${b},${h} ${b},3 ${t},3 ${t},${h} 3,${h}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='l')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="3,${h} ${h},3 ${h},${t} ${e},${t} ${e},${b} ${h},${b} ${h},${e}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='r')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="${e},${h} ${h},3 ${h},${t} 3,${t} 3,${b} ${h},${b} ${h},${e}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  if(type==='b')return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><polygon points="3,${h} ${h-4},3 ${h-4},${t} ${h+4},${t} ${h+4},3 ${e},${h} ${h+4},${e} ${h+4},${b} ${h-4},${b} ${h-4},${e}" fill="${f}" stroke="${sk}" stroke-width="2"/></svg>`;
+  return'';
+}
+
+function buildS0(){
+  makePal('s0-pal',COLS0,0);correct[0]=0;
+  const g=document.getElementById('s0-grid');g.innerHTML='';
+  ARR0.forEach((a,i)=>{
+    const cell=document.createElement('div');cell.className='cell';
+    const sq=document.createElement('div');sq.className='sq';sq.id='s0c'+i;
+    sq.style.background='#fff';
+    const lbl=document.createElement('div');lbl.className='arrow-lbl';lbl.textContent=a;
+    sq.onclick=()=>{
+      if(!sel[0]){showMsg('s0-msg','Primero selecciona un color de la paleta.','warn');return;}
+      if(sq.dataset.done==='1')return;
+      if(sel[0].h===MAP0[a]){
+        sq.style.background=sel[0].h;sq.classList.add('ok-border','pop-ok');
+        sq.dataset.done='1';sq.style.cursor='default';
+        correct[0]++;updateScore(0,15);
+      } else {
+        flashShake(sq);
+        showMsg('s0-msg','Color incorrecto para esta flecha. Revisa la leyenda.','err');
+        setTimeout(()=>document.getElementById('s0-msg').className='msg',1800);
+      }
+    };
+    cell.appendChild(sq);cell.appendChild(lbl);g.appendChild(cell);
+  });
+  document.getElementById('s0-msg').className='msg';
+  document.getElementById('s0-next').className='next-btn';
+  document.getElementById('s0-score').textContent='Correctos: 0 / 15';
+}
+
+function buildS1(){
+  makePal('s1-pal',COLS1,1);correct[1]=0;
+  const g=document.getElementById('s1-grid');g.innerHTML='';
+  SHAPES.forEach((t,i)=>{
+    const c=document.createElement('div');c.className='shape-cell';c.id='s1c'+i;
+    c.innerHTML=shapeSVG(t,null,38);
+    c.onclick=()=>{
+      if(!sel[1]){showMsg('s1-msg','Primero selecciona un color de la paleta.','warn');return;}
+      if(c.dataset.done==='1')return;
+      if(sel[1].h===MAP1[t]){
+        c.innerHTML=shapeSVG(t,sel[1].h,38);c.classList.add('ok-border','pop-ok');
+        c.dataset.done='1';c.style.cursor='default';
+        correct[1]++;updateScore(1,40);
+      } else {
+        flashShake(c);
+        showMsg('s1-msg','Color incorrecto para esta forma. Revisa la leyenda.','err');
+        setTimeout(()=>document.getElementById('s1-msg').className='msg',1800);
+      }
+    };
+    g.appendChild(c);
+  });
+  document.getElementById('s1-msg').className='msg';
+  document.getElementById('s1-next').className='next-btn';
+  document.getElementById('s1-score').textContent='Correctos: 0 / 40';
+}
+
+function buildS2(){
+  makePal('s2-pal',COLS2,2);correct[2]=0;
+  const g=document.getElementById('s2-grid');g.innerHTML='';
+  DIRS.forEach((t,i)=>{
+    const c=document.createElement('div');c.className='shape-cell';c.id='s2c'+i;
+    c.innerHTML=arrowSVG(t,null,38);
+    c.onclick=()=>{
+      if(!sel[2]){showMsg('s2-msg','Primero selecciona un color de la paleta.','warn');return;}
+      if(c.dataset.done==='1')return;
+      if(sel[2].h===MAP2[t]){
+        c.innerHTML=arrowSVG(t,sel[2].h,38);c.classList.add('ok-border','pop-ok');
+        c.dataset.done='1';c.style.cursor='default';
+        correct[2]++;updateScore(2,40);
+      } else {
+        flashShake(c);
+        showMsg('s2-msg','Color incorrecto para esta flecha. Revisa la leyenda.','err');
+        setTimeout(()=>document.getElementById('s2-msg').className='msg',1800);
+      }
+    };
+    g.appendChild(c);
+  });
+  document.getElementById('s2-msg').className='msg';
+  document.getElementById('s2-next').className='next-btn';
+  document.getElementById('s2-score').textContent='Correctos: 0 / 40';
+}
+
+function buildS3(){
+  const g=document.getElementById('s3-grid');g.innerHTML='';
+  const pal=['#FEF9C3','#DCFCE7','#DBEAFE','#FFEDD5','#FCE7F3','#EDE9FE','#ECFEFF','#FEF3C7'];
+  for(let i=0;i<16;i++){
+    const c=document.createElement('div');c.className='g4-cell';c.id='s3cell'+i;
+    let on=false;
+    c.onclick=()=>{on=!on;c.style.background=on?pal[i%pal.length]:'#fff';};
+    g.appendChild(c);
+  }
+  document.getElementById('s3-ans').value='';
+  document.getElementById('s3-msg').className='msg';
+  document.getElementById('s3-next').className='next-btn';
+}
+
+function checkS3(){
+  const v=parseInt(document.getElementById('s3-ans').value);
+  if(!v||isNaN(v)){showMsg('s3-msg','Escribe un número antes de verificar.','warn');return;}
+  const correct=18;
+  if(v===correct){
+    showMsg('s3-msg','¡Correcto! Hay 18 cuadros: 16 celdas + 2 cuadros interiores superpuestos.','ok');
+    document.getElementById('s3-next').className='next-btn show';
+    setTimeout(()=>goFinish(),2200);
+  } else if(Math.abs(v-correct)<=2){
+    showMsg('s3-msg','Casi. Tu respuesta ('+v+') está muy cerca. Pista: no olvides los 2 cuadros superpuestos sobre la cuadrícula.','warn');
+  } else {
+    showMsg('s3-msg','Incorrecto (tu respuesta: '+v+'). Pista: cuenta 16 celdas + 2 cuadros adicionales dibujados encima.','err');
+  }
+}
+function resetS3(){buildS3();}
+
+function goStage(n){
+  document.querySelectorAll('.stage').forEach((s,i)=>s.classList.toggle('active',i===n));
+  for(let i=0;i<4;i++){
+    const pb=document.getElementById('pb'+i);
+    pb.className='pb-step'+(i<n?' done':i===n?' act':'');
+  }
+}
+function goFinish(){
+  document.querySelectorAll('.stage').forEach((s,i)=>s.classList.toggle('active',i===4));
+  for(let i=0;i<4;i++)document.getElementById('pb'+i).className='pb-step done';
+}
+function restartAll(){
+  sel=[null,null,null];correct=[0,0,0];
+  buildS0();buildS1();buildS2();buildS3();goStage(0);
+}
+
+buildS0();buildS1();buildS2();buildS3();
+</script>

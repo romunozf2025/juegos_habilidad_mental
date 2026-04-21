@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Laberintos Mindfulness - Zen Maze</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #fff9f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app {
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      background: #fff9f0;
+      border-radius: 48px 48px 32px 32px;
+      box-shadow: 0 20px 35px rgba(255,107,157,0.2);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #ff6b9d, #ff9f43, #feca57);
+      padding: 20px 16px 14px;
+      text-align: center;
+      position: relative;
+      border-bottom: 4px solid #ff6b9d;
+    }
+
+    .header h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 28px;
+      color: white;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.95);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .dots-deco {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: white;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; transform: scale(0.9);}
+      100% { opacity: 1; transform: scale(1.1);}
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: white;
+      border-bottom: 2px solid #ffe0f0;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .maze-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .maze-btn {
+      width: 40px; height: 40px;
+      border-radius: 30px;
+      border: 2px solid transparent;
+      font-family: 'Fredoka One', cursive;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      background: #ffe3f0;
+      color: #ff6b9d;
+    }
+
+    .maze-btn:nth-child(1) { background: #ffd9e8; color: #e84393; }
+    .maze-btn:nth-child(2) { background: #ffe0cc; color: #e67e22; }
+    .maze-btn:nth-child(3) { background: #fff0cc; color: #f39c12; }
+    .maze-btn:nth-child(4) { background: #d4f1f9; color: #0984e3; }
+    .maze-btn.active { 
+      border-color: #2c3e50; 
+      transform: scale(1.08); 
+      box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+      background: currentColor;
+      color: white;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 40px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-hint { background: #a29bfe; color: white; }
+    .btn-reset { background: #ff7675; color: white; }
+    .btn-solve { background: #00b894; color: white; }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 16px;
+      background: #fff0fb;
+      border-bottom: 1px solid #ffd6f0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #6c5ce7;
+    }
+
+    .stat { display: flex; align-items: center; gap: 6px; background: white; padding: 4px 12px; border-radius: 30px; }
+
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px;
+      background: #fff9f0;
+    }
+
+    canvas {
+      border-radius: 50%;
+      box-shadow: 0 12px 28px rgba(255,107,157,0.3), 0 0 0 5px #ff6b9d, 0 0 0 9px #feca57, 0 0 0 13px #ff9f43;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: auto;
+      background: white;
+    }
+
+    .msg-bar {
+      text-align: center;
+      padding: 12px 10px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 15px;
+      min-height: 52px;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+
+    .msg-bar.success { color: #00b894; background: #e0fff4; border-radius: 40px; margin: 0 16px 8px; }
+    .msg-bar.error { color: #ff7675; background: #ffe8e8; border-radius: 40px; margin: 0 16px 8px; }
+    .msg-bar.info { color: #6c5ce7; background: #f0edff; border-radius: 40px; margin: 0 16px 8px; }
+    .msg-bar.hint { color: #e17055; background: #ffefe5; border-radius: 40px; margin: 0 16px 8px; }
+
+    .canvas-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .win-overlay {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,245,220,0.94);
+      backdrop-filter: blur(3px);
+      border-radius: 50%;
+      z-index: 20;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeWin 0.5s ease;
+    }
+
+    .win-overlay.show { display: flex; }
+
+    @keyframes fadeWin {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .win-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 26px;
+      color: #e84393;
+      text-align: center;
+      background: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .win-emoji { font-size: 52px; margin-bottom: 8px; }
+
+    .next-level-toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d3436;
+      color: white;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-family: 'Nunito', sans-serif;
+      background: #6c5ce7;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+    }
+
+    .next-level-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>🧘‍♀️ ¡Laberintos Mindfulness!</h1>
+    <p>Traza el camino del punto rojo al punto rojo | Avance automático</p>
+    <div class="dots-deco">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="maze-selector" id="mazeSelector">
+      <button class="maze-btn active" data-idx="0">1</button>
+      <button class="maze-btn" data-idx="1">2</button>
+      <button class="maze-btn" data-idx="2">3</button>
+      <button class="maze-btn" data-idx="3">4</button>
+    </div>
+    <div class="action-btns">
+      <button class="btn btn-hint" id="hintBtn">💡 Pista</button>
+      <button class="btn btn-reset" id="resetBtn">↺ Reiniciar</button>
+      <button class="btn btn-solve" id="solveBtn">✓ Solución</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">⏱️ <span id="timerEl">0:00</span></div>
+    <div class="stat">🏆 <span id="movesEl">0</span> movimientos</div>
+    <div class="stat">🎯 <span id="progressEl">0%</span> completado</div>
+  </div>
+
+  <div class="msg-bar info" id="msgBar">✨ Toca el punto rojo superior para empezar ✨</div>
+
+  <div class="canvas-wrap">
+    <div class="canvas-container">
+      <canvas id="mazeCanvas" width="380" height="380"></canvas>
+      <div class="win-overlay" id="winOverlay">
+        <div class="win-emoji">🏆🧩</div>
+        <div class="win-text">¡Laberinto superado!<br>Cargando siguiente...</div>
+      </div>
+    </div>
+  </div>
+  <div id="nextToast" class="next-level-toast">🎉 ¡Nivel completado! Siguiente laberinto 🎉</div>
+</div>
+
+<script>
+  // ====================== DEFINICIÓN DE LABERINTOS ======================
+  const MAZES = [
+    {
+      cols: 14, rows: 14,
+      start: {c: 7, r: 0},
+      end: {c: 7, r: 13},
+      hWalls: [
+        "0,1","1,1","2,1","3,1","4,1","5,1","6,1","8,1","9,1","10,1","11,1","12,1","13,1",
+        "0,3","2,3","3,3","5,3","7,3","9,3","11,3","12,3",
+        "1,5","3,5","4,5","6,5","8,5","10,5","12,5","13,5",
+        "0,7","2,7","4,7","6,7","8,7","10,7","12,7",
+        "1,9","3,9","5,9","7,9","9,9","11,9","13,9",
+        "0,11","2,11","4,11","6,11","8,11","10,11","12,11",
+        "1,13","3,13","5,13","8,13","9,13","10,13","11,13","12,13","13,13"
+      ],
+      vWalls: [
+        "1,0","3,0","5,0","9,0","11,0",
+        "0,2","2,2","4,2","6,2","8,2","10,2","12,2",
+        "1,4","3,4","5,4","7,4","9,4","11,4","13,4",
+        "0,6","2,6","4,6","6,6","8,6","10,6","12,6",
+        "1,8","3,8","5,8","7,8","9,8","11,8","13,8",
+        "0,10","2,10","4,10","6,10","8,10","10,10","12,10",
+        "1,12","3,12","5,12","7,12","9,12","11,12","13,12"
+      ]
+    },
+    {
+      cols: 16, rows: 16,
+      start: {c: 7, r: 0},
+      end: {c: 8, r: 15},
+      hWalls: [
+        "0,1","1,1","2,1","3,1","4,1","5,1","6,1","8,1","9,1","10,1","11,1","12,1","13,1","14,1","15,1",
+        "0,3","1,3","3,3","5,3","6,3","8,3","10,3","11,3","13,3","14,3",
+        "0,5","2,5","4,5","5,5","7,5","9,5","11,5","12,5","14,5","15,5",
+        "1,7","2,7","4,7","6,7","8,7","10,7","12,7","13,7","15,7",
+        "0,9","1,9","3,9","5,9","6,9","8,9","10,9","12,9","14,9","15,9",
+        "0,11","2,11","4,11","5,11","7,11","9,11","11,11","13,11","14,11",
+        "1,13","3,13","4,13","6,13","8,13","10,13","12,13","13,13","15,13",
+        "0,15","1,15","2,15","3,15","4,15","5,15","6,15","7,15","9,15","10,15","11,15","12,15","13,15","14,15","15,15"
+      ],
+      vWalls: [
+        "1,0","3,0","5,0","9,0","11,0","13,0","15,0",
+        "0,2","2,2","4,2","6,2","8,2","10,2","12,2","14,2",
+        "1,4","3,4","5,4","7,4","9,4","11,4","13,4","15,4",
+        "0,6","2,6","4,6","6,6","8,6","10,6","12,6","14,6",
+        "1,8","3,8","5,8","7,8","9,8","11,8","13,8","15,8",
+        "0,10","2,10","4,10","6,10","8,10","10,10","12,10","14,10",
+        "1,12","3,12","5,12","7,12","9,12","11,12","13,12","15,12",
+        "0,14","2,14","4,14","6,14","8,14","10,14","12,14","14,14"
+      ]
+    },
+    {
+      cols: 18, rows: 18,
+      start: {c: 8, r: 0},
+      end: {c: 9, r: 17},
+      hWalls: [
+        "0,1","1,1","2,1","3,1","4,1","5,1","6,1","7,1","9,1","10,1","11,1","12,1","13,1","14,1","15,1","16,1","17,1",
+        "0,3","2,3","4,3","6,3","7,3","9,3","11,3","12,3","14,3","16,3","17,3",
+        "1,5","3,5","5,5","6,5","8,5","10,5","12,5","13,5","15,5","17,5",
+        "0,7","2,7","4,7","5,7","7,7","9,7","11,7","13,7","14,7","16,7",
+        "1,9","3,9","4,9","6,9","8,9","10,9","12,9","14,9","15,9","17,9",
+        "0,11","2,11","3,11","5,11","7,11","9,11","11,11","13,11","15,11","16,11",
+        "1,13","2,13","4,13","6,13","8,13","10,13","12,13","14,13","16,13","17,13",
+        "0,15","1,15","3,15","5,15","7,15","9,15","11,15","13,15","15,15","17,15",
+        "0,17","1,17","2,17","3,17","4,17","5,17","6,17","7,17","8,17","10,17","11,17","12,17","13,17","14,17","15,17","16,17","17,17"
+      ],
+      vWalls: [
+        "1,0","3,0","5,0","7,0","9,0","11,0","13,0","15,0","17,0",
+        "0,2","2,2","4,2","6,2","8,2","10,2","12,2","14,2","16,2",
+        "1,4","3,4","5,4","7,4","9,4","11,4","13,4","15,4","17,4",
+        "0,6","2,6","4,6","6,6","8,6","10,6","12,6","14,6","16,6",
+        "1,8","3,8","5,8","7,8","9,8","11,8","13,8","15,8","17,8",
+        "0,10","2,10","4,10","6,10","8,10","10,10","12,10","14,10","16,10",
+        "1,12","3,12","5,12","7,12","9,12","11,12","13,12","15,12","17,12",
+        "0,14","2,14","4,14","6,14","8,14","10,14","12,14","14,14","16,14",
+        "1,16","3,16","5,16","7,16","9,16","11,16","13,16","15,16","17,16"
+      ]
+    },
+    {
+      cols: 20, rows: 20,
+      start: {c: 9, r: 0},
+      end: {c: 10, r: 19},
+      hWalls: [
+        "0,1","1,1","2,1","3,1","4,1","5,1","6,1","7,1","8,1","10,1","11,1","12,1","13,1","14,1","15,1","16,1","17,1","18,1","19,1",
+        "0,3","2,3","4,3","5,3","7,3","9,3","10,3","12,3","14,3","15,3","17,3","19,3",
+        "1,5","3,5","4,5","6,5","8,5","10,5","11,5","13,5","15,5","16,5","18,5",
+        "0,7","2,7","3,7","5,7","7,7","9,7","11,7","12,7","14,7","16,7","17,7","19,7",
+        "1,9","2,9","4,9","6,9","8,9","10,9","12,9","13,9","15,9","17,9","18,9",
+        "0,11","1,11","3,11","5,11","7,11","9,11","11,11","13,11","14,11","16,11","18,11","19,11",
+        "2,13","3,13","5,13","6,13","8,13","10,13","12,13","14,13","16,13","18,13","19,13",
+        "0,15","1,15","3,15","4,15","6,15","8,15","10,15","12,15","13,15","15,15","17,15","19,15",
+        "0,17","2,17","3,17","5,17","7,17","9,17","11,17","12,17","14,17","16,17","18,17",
+        "0,19","1,19","2,19","3,19","4,19","5,19","6,19","7,19","8,19","9,19","11,19","12,19","13,19","14,19","15,19","16,19","17,19","18,19","19,19"
+      ],
+      vWalls: [
+        "1,0","3,0","5,0","7,0","11,0","13,0","15,0","17,0","19,0",
+        "0,2","2,2","4,2","6,2","8,2","10,2","12,2","14,2","16,2","18,2",
+        "1,4","3,4","5,4","7,4","9,4","11,4","13,4","15,4","17,4","19,4",
+        "0,6","2,6","4,6","6,6","8,6","10,6","12,6","14,6","16,6","18,6",
+        "1,8","3,8","5,8","7,8","9,8","11,8","13,8","15,8","17,8","19,8",
+        "0,10","2,10","4,10","6,10","8,10","10,10","12,10","14,10","16,10","18,10",
+        "1,12","3,12","5,12","7,12","9,12","11,12","13,12","15,12","17,12","19,12",
+        "0,14","2,14","4,14","6,14","8,14","10,14","12,14","14,14","16,14","18,14",
+        "1,16","3,16","5,16","7,16","9,16","11,16","13,16","15,16","17,16","19,16",
+        "0,18","2,18","4,18","6,18","8,18","10,18","12,18","14,18","16,18","18,18"
+      ]
+    }
+  ];
+
+  // ----- DOM elements -----
+  const canvas = document.getElementById('mazeCanvas');
+  const ctx = canvas.getContext('2d');
+  let currentMazeIdx = 0;
+  let cells = [];
+  let userPath = [];
+  let drawing = false;
+  let solvedFlag = false;
+  let hintPath = [];
+  let timerInterval = null;
+  let seconds = 0;
+  let moves = 0;
+  let lastCell = null;
+  let autoTransition = false;   // para evitar loops de transición múltiple
+
+  // funciones de utilidad laberinto
+  function getMaze() { return MAZES[currentMazeIdx]; }
+  function getHWall(c, r) { return MAZES[currentMazeIdx].hWalls.includes(`${c},${r}`); }
+  function getVWall(c, r) { return MAZES[currentMazeIdx].vWalls.includes(`${c},${r}`); }
+  function canMove(r1, c1, r2, c2) {
+    const maze = getMaze();
+    if (r2 < 0 || r2 >= maze.rows || c2 < 0 || c2 >= maze.cols) return false;
+    if (r2 === r1 - 1) return !getHWall(c1, r1);
+    if (r2 === r1 + 1) return !getHWall(c2, r2);
+    if (c2 === c1 - 1) return !getVWall(c1, r1);
+    if (c2 === c1 + 1) return !getVWall(c2, r2);
+    return false;
+  }
+
+  function resizeAndBuild() {
+    const container = canvas.parentElement;
+    const maxSize = Math.min(380, window.innerWidth - 48);
+    canvas.width = maxSize;
+    canvas.height = maxSize;
+    buildGrid();
+    draw();
+  }
+
+  function buildGrid() {
+    const maze = getMaze();
+    const size = canvas.width;
+    const cellW = size / maze.cols;
+    const cellH = size / maze.rows;
+    cells = [];
+    for (let r = 0; r < maze.rows; r++) {
+      cells[r] = [];
+      for (let c = 0; c < maze.cols; c++) {
+        cells[r][c] = { x: c * cellW, y: r * cellH, w: cellW, h: cellH, r, c };
+      }
+    }
+  }
+
+  function draw() {
+    const maze = getMaze();
+    const size = canvas.width;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size/2, size/2, size/2 - 2, 0, Math.PI*2);
+    ctx.clip();
+    ctx.fillStyle = '#fff9ef';
+    ctx.fillRect(0, 0, size, size);
+    const cellW = size / maze.cols;
+    const cellH = size / maze.rows;
+    ctx.strokeStyle = '#2d3436';
+    ctx.lineWidth = Math.max(1.8, size / 180);
+    for (let r = 0; r < maze.rows; r++) {
+      for (let c = 0; c < maze.cols; c++) {
+        const x = c * cellW, y = r * cellH;
+        if (getHWall(c, r)) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+cellW, y); ctx.stroke(); }
+        if (getVWall(c, r)) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y+cellH); ctx.stroke(); }
+      }
+    }
+    // hint
+    if (hintPath.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(162,155,254,0.7)';
+      ctx.lineWidth = cellW * 0.35;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      hintPath.forEach((pos, i) => {
+        const cx = pos.c * cellW + cellW/2;
+        const cy = pos.r * cellH + cellH/2;
+        if (i===0) ctx.moveTo(cx,cy); else ctx.lineTo(cx,cy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+    // user path
+    if (userPath.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = '#ff6b9d';
+      ctx.lineWidth = cellW * 0.42;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      userPath.forEach((pos,i) => {
+        const cx = pos.c * cellW + cellW/2;
+        const cy = pos.r * cellH + cellH/2;
+        if (i===0) ctx.moveTo(cx,cy); else ctx.lineTo(cx,cy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+    const rDot = Math.min(cellW, cellH) * 0.28;
+    ctx.beginPath();
+    ctx.arc(maze.start.c * cellW + cellW/2, maze.start.r * cellH + cellH/2, rDot, 0, Math.PI*2);
+    ctx.fillStyle = '#e74c3c';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(maze.end.c * cellW + cellW/2, maze.end.r * cellH + cellH/2, rDot, 0, Math.PI*2);
+    ctx.fillStyle = '#e74c3c';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function getCellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    let cx, cy;
+    if (e.touches) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; } 
+    else { cx = e.clientX; cy = e.clientY; }
+    const x = (cx - rect.left) * scaleX;
+    const y = (cy - rect.top) * scaleY;
+    const maze = getMaze();
+    const cw = canvas.width / maze.cols;
+    const ch = canvas.height / maze.rows;
+    const col = Math.floor(x / cw);
+    const row = Math.floor(y / ch);
+    if (row<0 || row>=maze.rows || col<0 || col>=maze.cols) return null;
+    return {r: row, c: col};
+  }
+
+  function updateProgressUI() {
+    const totalCells = getMaze().rows * getMaze().cols;
+    let percent = Math.min(100, Math.floor((userPath.length / totalCells) * 180));
+    if (percent>100) percent=100;
+    document.getElementById('progressEl').textContent = percent + '%';
+  }
+
+  function setMsg(text, type) {
+    const el = document.getElementById('msgBar');
+    el.textContent = text;
+    el.className = 'msg-bar ' + type;
+  }
+
+  function startTimerIfNeeded() {
+    if (!timerInterval && !solvedFlag && userPath.length > 0) {
+      timerInterval = setInterval(() => {
+        if (!solvedFlag) {
+          seconds++;
+          const mins = Math.floor(seconds / 60);
+          const secs = seconds % 60;
+          document.getElementById('timerEl').textContent = mins + ':' + (secs<10?'0':'') + secs;
+        }
+      }, 1000);
+    }
+  }
+
+  // === AVANCE AUTOMÁTICO AL SIGUIENTE NIVEL ===
+  function goToNextMaze() {
+    if (autoTransition) return;
+    autoTransition = true;
+    const nextIdx = currentMazeIdx + 1;
+    if (nextIdx < MAZES.length) {
+      // Mostrar toast
+      const toast = document.getElementById('nextToast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+      // Cambiar de laberinto sin necesidad de hacer clic manual
+      currentMazeIdx = nextIdx;
+      // Actualizar botones activos
+      document.querySelectorAll('.maze-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === currentMazeIdx);
+      });
+      // Resetear estado pero manteniendo el nuevo laberinto
+      fullResetState();
+      autoTransition = false;
+      setMsg(`✨ ¡Subiste al nivel ${currentMazeIdx+1}! Traza desde el punto rojo ✨`, 'success');
+    } else {
+      // juego completado todos los niveles
+      setMsg('🏁 ¡FELICIDADES! Completaste todos los laberintos. 🎉 Reinicia para volver a jugar.', 'success');
+      autoTransition = false;
+      // Mostrar mensaje extra
+      const overlay = document.getElementById('winOverlay');
+      overlay.querySelector('.win-text').innerHTML = '✨ ¡Maestra del Mindfulness! ✨<br>¡Todos completados!';
+      overlay.classList.add('show');
+      setTimeout(() => {
+        if(overlay) overlay.classList.remove('show');
+        overlay.querySelector('.win-text').innerHTML = '¡Laberinto superado!<br>Cargando siguiente...';
+      }, 3000);
+    }
+  }
+
+  function fullResetState() {
+    // limpiar timers y estados
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    solvedFlag = false;
+    drawing = false;
+    userPath = [];
+    hintPath = [];
+    moves = 0;
+    seconds = 0;
+    lastCell = null;
+    document.getElementById('movesEl').textContent = '0';
+    document.getElementById('timerEl').textContent = '0:00';
+    document.getElementById('progressEl').textContent = '0%';
+    document.getElementById('winOverlay').classList.remove('show');
+    buildGrid();
+    draw();
+    setMsg(`🎨 Nivel ${currentMazeIdx+1} — Toca el punto rojo superior`, 'info');
+  }
+
+  function resetMaze() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    solvedFlag = false;
+    drawing = false;
+    userPath = [];
+    hintPath = [];
+    moves = 0;
+    seconds = 0;
+    lastCell = null;
+    document.getElementById('movesEl').textContent = '0';
+    document.getElementById('timerEl').textContent = '0:00';
+    document.getElementById('progressEl').textContent = '0%';
+    document.getElementById('winOverlay').classList.remove('show');
+    setMsg('🔄 Laberinto reiniciado. Toca el punto rojo para comenzar', 'info');
+    buildGrid();
+    draw();
+  }
+
+  // Manejo de dibujo y completado con auto avance
+  function startDrawHandler(e) {
+    e.preventDefault();
+    if (solvedFlag) return;
+    const cell = getCellFromEvent(e);
+    if (!cell) return;
+    const maze = getMaze();
+    if (cell.r === maze.start.r && cell.c === maze.start.c) {
+      drawing = true;
+      userPath = [{r: cell.r, c: cell.c}];
+      lastCell = cell;
+      hintPath = [];
+      startTimerIfNeeded();
+      setMsg('✍️ Dibuja tu camino hacia la meta', 'info');
+      draw();
+    }
+  }
+
+  function continueDrawHandler(e) {
+    e.preventDefault();
+    if (!drawing || solvedFlag) return;
+    const cell = getCellFromEvent(e);
+    if (!cell) return;
+    if (lastCell && cell.r === lastCell.r && cell.c === lastCell.c) return;
+    const last = userPath[userPath.length-1];
+    const backIdx = userPath.findIndex(p => p.r === cell.r && p.c === cell.c);
+    if (backIdx !== -1) {
+      userPath = userPath.slice(0, backIdx+1);
+      lastCell = cell;
+      draw();
+      updateProgressUI();
+      return;
+    }
+    if (Math.abs(cell.r - last.r) + Math.abs(cell.c - last.c) !== 1) return;
+    if (!canMove(last.r, last.c, cell.r, cell.c)) {
+      setMsg('🚫 Hay una pared, prueba otro camino', 'error');
+      return;
+    }
+    userPath.push({r: cell.r, c: cell.c});
+    lastCell = cell;
+    moves++;
+    document.getElementById('movesEl').textContent = moves;
+    const maze = getMaze();
+    if (cell.r === maze.end.r && cell.c === maze.end.c) {
+      solvedFlag = true;
+      drawing = false;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      updateProgressUI();
+      draw();
+      setMsg('🎉 ¡FANTÁSTICO! Has completado el laberinto', 'success');
+      document.getElementById('winOverlay').classList.add('show');
+      // AVANCE AUTOMÁTICO después de 1.2 segundos
+      setTimeout(() => {
+        if (solvedFlag === true) {
+          goToNextMaze();
+        }
+        document.getElementById('winOverlay').classList.remove('show');
+      }, 1200);
+    } else {
+      updateProgressUI();
+      draw();
+    }
+  }
+
+  function endDrawHandler(e) { e.preventDefault(); drawing = false; }
+
+  function showHint() {
+    const path = bfsSolution();
+    if (!path) { setMsg('💪 Sigue explorando, no te rindas', 'hint'); return; }
+    const cur = userPath.length ? userPath[userPath.length-1] : getMaze().start;
+    const idx = path.findIndex(p => p.r === cur.r && p.c === cur.c);
+    if (idx !== -1 && idx < path.length-1) hintPath = path.slice(idx, Math.min(idx+5, path.length));
+    else hintPath = path.slice(0,5);
+    setMsg('✨ Sigue el rastro morado ✨', 'hint');
+    draw();
+  }
+
+  function solveMaze() {
+    const path = bfsSolution();
+    if (path) {
+      hintPath = path;
+      userPath = path;
+      solvedFlag = true;
+      drawing = false;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('progressEl').textContent = '100%';
+      draw();
+      setMsg('🔍 Solución mostrada. Reinicia para intentar de nuevo', 'success');
+      document.getElementById('winOverlay').classList.add('show');
+      setTimeout(() => {
+        if (solvedFlag) goToNextMaze();
+        document.getElementById('winOverlay').classList.remove('show');
+      }, 1300);
+    } else setMsg('No se encontró solución 🤔', 'error');
+  }
+
+  function bfsSolution() {
+    const maze = getMaze();
+    const start = maze.start;
+    const end = maze.end;
+    const queue = [{r: start.r, c: start.c, path: [{r: start.r, c: start.c}]}];
+    const visited = new Set();
+    visited.add(`${start.r},${start.c}`);
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    while(queue.length) {
+      const {r,c,path} = queue.shift();
+      if(r===end.r && c===end.c) return path;
+      for(const [dr,dc] of dirs) {
+        const nr=r+dr, nc=c+dc;
+        const key = `${nr},${nc}`;
+        if(!visited.has(key) && canMove(r,c,nr,nc)) {
+          visited.add(key);
+          queue.push({r:nr, c:nc, path:[...path,{r:nr,c:nc}]});
+        }
+      }
+    }
+    return null;
+  }
+
+  function selectMazeFromUI(idx) {
+    if (solvedFlag && !autoTransition) resetMaze();
+    currentMazeIdx = idx;
+    document.querySelectorAll('.maze-btn').forEach((btn,i) => btn.classList.toggle('active', i===idx));
+    fullResetState();
+  }
+
+  // eventos y arranque
+  canvas.addEventListener('mousedown', startDrawHandler);
+  canvas.addEventListener('mousemove', continueDrawHandler);
+  canvas.addEventListener('mouseup', endDrawHandler);
+  canvas.addEventListener('mouseleave', endDrawHandler);
+  canvas.addEventListener('touchstart', startDrawHandler, {passive: false});
+  canvas.addEventListener('touchmove', continueDrawHandler, {passive: false});
+  canvas.addEventListener('touchend', endDrawHandler);
+  window.addEventListener('resize', () => resizeAndBuild());
+  document.getElementById('resetBtn').addEventListener('click', () => resetMaze());
+  document.getElementById('hintBtn').addEventListener('click', () => showHint());
+  document.getElementById('solveBtn').addEventListener('click', () => solveMaze());
+  document.querySelectorAll('.maze-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      selectMazeFromUI(idx);
+    });
+  });
+  resizeAndBuild();
+  setMsg('🌈 Toca el punto rojo superior e inicia tu viaje mindful', 'info');
+</script>
+</body>
+</html>

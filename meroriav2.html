@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Memoria Viva - Estimulación Cognitiva</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f9f3fc 0%, #ede4f0 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Contenedor principal con sombra y centrado */
+        .wrap-rel {
+            max-width: 750px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 48px 32px 48px 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 1rem 1rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .screen {
+            transition: opacity 0.2s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Logo y estilos elegantes */
+        h1.logo {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #b83bb8, #e973e9);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            font-family: 'Segoe UI', 'Brush Script MT', cursive;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #6b4e71;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            border-bottom: 1px dashed #e2c4e8;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 0.3rem;
+        }
+
+        /* Tarjeta de login mejorada */
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 36px;
+            padding: 1.8rem 1.5rem;
+            box-shadow: 0 12px 28px rgba(128, 70, 130, 0.15);
+            border: 1px solid #f3defa;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #a162a8;
+            margin-bottom: 0.3rem;
+            margin-top: 1rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            border: 1.5px solid #eedef5;
+            border-radius: 28px;
+            background: white;
+            transition: 0.2s;
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #c44fc4;
+            box-shadow: 0 0 0 3px rgba(196, 79, 196, 0.2);
+        }
+
+        .btn-main {
+            display: block;
+            width: 100%;
+            margin-top: 1.8rem;
+            padding: 0.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(95deg, #c44fc4, #e177e1);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 6px 14px rgba(180, 70, 180, 0.3);
+        }
+
+        .btn-main:hover {
+            background: linear-gradient(95deg, #ad40ad, #cc5fcc);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(180, 70, 180, 0.4);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.75rem;
+            border-radius: 40px;
+            border: 1px solid #d6bae0;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: #f5ebfa;
+            transform: scale(0.96);
+        }
+
+        .btn-danger {
+            border-color: #f5a3a3;
+            background: #fff0f0;
+            color: #b33b3b;
+        }
+
+        .btn-success {
+            border-color: #aad66b;
+            background: #eff8e3;
+            color: #3f7e0a;
+        }
+
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #fcf3ff;
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 32px;
+            padding: 0.7rem 0.2rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #eddaf5;
+        }
+
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ac4bac;
+        }
+
+        .progress-section {
+            margin-bottom: 1rem;
+        }
+
+        .prog-bar-bg {
+            background: #e9d4f0;
+            border-radius: 30px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill {
+            background: #c44fc4;
+            height: 100%;
+            width: 0%;
+            border-radius: 30px;
+            transition: width 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .prog-bar-fill.complete {
+            background: #4b9e2c;
+            background-image: linear-gradient(90deg, #5cb33a, #3d881b);
+        }
+
+        .puzzle-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .tab {
+            background: #f2e6f7;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #a142a1;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .tab.active {
+            background: #c44fc4;
+            color: white;
+            box-shadow: 0 4px 8px rgba(196, 79, 196, 0.3);
+        }
+
+        .tab.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #ddd2e3;
+            color: #6f5e74;
+            pointer-events: none;
+        }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .leg-c {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        .leg-c.sel {
+            border-color: #1e1a2f;
+            transform: scale(1.12);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+        }
+
+        .grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .grid-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nc {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: white;
+            border: 2.5px solid #dbbae9;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            color: #3f2c44;
+        }
+
+        .nc.colored {
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nc:hover {
+            transform: scale(1.05);
+            background: #faf0ff;
+        }
+
+        .error-flash {
+            animation: errflash 0.4s ease-in-out;
+        }
+
+        @keyframes errflash {
+            0% { transform: scale(1); background: #ffdfdf; }
+            40% { transform: scale(1.2); background: #ffbebe; box-shadow: 0 0 0 6px #ffb3b3; }
+            100% { transform: scale(1); background: white; }
+        }
+
+        .complete-banner {
+            background: linear-gradient(105deg, #ddf4ce, #c6e7af);
+            border-radius: 60px;
+            padding: 0.8rem;
+            text-align: center;
+            margin: 12px 0;
+            border: 1px solid #9fce6b;
+            color: #29510c;
+            font-weight: bold;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .congrats-final {
+            background: linear-gradient(135deg, #ffde6e, #ffb347);
+            color: #4a2a00;
+            padding: 14px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 1rem;
+            animation: pulse 0.8s ease;
+            border: 2px solid #ffcc44;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c2a2e;
+            color: white;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 6px 14px black;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.ok { background: #2b6e1f; }
+        .toast.err { background: #bd3c3c; }
+        .toast.warn { background: #dd8822; }
+
+        .tool-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 8px 0;
+        }
+        
+        .transition-message {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #c44fc4;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap-rel">
+    <div class="toast" id="toast"></div>
+
+    <!-- Pantalla de login mejorada -->
+    <div id="loginScreen" class="screen">
+        <h1 class="logo">✨ Memoria Viva ✨</h1>
+        <p class="subtitle">Entrena tu mente · colorea por números</p>
+        <div class="login-card" style="max-width: 400px; margin: 0 auto;">
+            <label class="field-label">👤 Nombre completo</label>
+            <input type="text" id="inNombre" placeholder="Ej: Sofía Martínez" />
+            <div class="err-msg" id="errNombre" style="color:#c74747; font-size:0.7rem; margin-top:4px;"></div>
+
+            <div style="display: flex; gap: 12px;">
+                <div style="flex:1">
+                    <label class="field-label">📚 Grado</label>
+                    <select id="inGrado">
+                        <option value="">--</option>
+                        <option>1</option><option>2</option><option>3</option>
+                        <option>4</option><option>5</option><option>6</option>
+                    </select>
+                    <div class="err-msg" id="errGrado"></div>
+                </div>
+                <div style="flex:1">
+                    <label class="field-label">👥 Grupo</label>
+                    <select id="inGrupo">
+                        <option value="">--</option>
+                        <option>A</option><option>B</option>
+                    </select>
+                    <div class="err-msg" id="errGrupo"></div>
+                </div>
+            </div>
+            <button class="btn-main" onclick="doLogin()">🎨 Comenzar experiencia</button>
+            <p style="font-size: 10px; text-align: center; margin-top: 1rem; color:#a079aa;">¡Completa cada ejercicio al 100% para avanzar automáticamente!</p>
+        </div>
+    </div>
+
+    <!-- Pantalla de juego -->
+    <div id="gameScreen" class="screen hidden">
+        <h1 class="logo">🎨 Memoria Viva</h1>
+        <div class="user-bar">
+            <div class="user-tag"><strong id="uNombre">-</strong> · Grado <span id="uGrado">-</span><span id="uGrupo">-</span></div>
+            <button class="btn-sm" onclick="doLogout()">🔁 Cambiar usuario</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-val" id="statCorr">0</div><div class="stat-lbl">✅ Correctos</div></div>
+            <div class="stat-card"><div class="stat-val" id="statErr">0</div><div class="stat-lbl">❌ Errores</div></div>
+            <div class="stat-card"><div class="stat-val" id="statPct">0%</div><div class="stat-lbl">🎯 Progreso</div></div>
+        </div>
+
+        <div class="progress-section">
+            <div class="prog-header" style="display:flex; justify-content: space-between; font-size:0.75rem;"><span>Progreso del nivel</span><span id="progLabel">0 / 0</span></div>
+            <div class="prog-bar-bg"><div class="prog-bar-fill" id="progBar" style="width:0%"></div></div>
+        </div>
+
+        <div id="completeBanner" class="complete-banner hidden">
+            <p>🎉 ¡Nivel completado al 100%! 🎉</p>
+            <small id="completeDetail"></small>
+        </div>
+        
+        <!-- Mensaje especial si termina todos los niveles -->
+        <div id="globalCongrats" class="hidden congrats-final">🏆 ¡FELICIDADES!! 🏆<br>✨ Completaste todos los ejercicios ✨</div>
+
+        <div class="puzzle-tabs" id="tabs"></div>
+        <p class="instr" style="text-align:center; font-size:0.75rem;">🎨 Selecciona un color de la leyenda y toca los círculos</p>
+        <div class="legend" id="legend"></div>
+        <div class="tool-row">
+            <span class="tool-info" id="toolInfo" style="background:#efe3f5; padding:4px 12px; border-radius:30px;">Selecciona color</span>
+            <button class="btn-sm btn-danger" id="eraserBtn" onclick="toggleEraser()">🧽 Borrador</button>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="actions-row" style="display:flex; gap:8px; justify-content:center; margin-top:6px;">
+            <button class="btn-sm btn-success" onclick="checkAll()">🔍 Verificar todo</button>
+            <button class="btn-sm" onclick="resetPuzzle()">🔄 Reiniciar nivel</button>
+        </div>
+        <div id="autoTransitionMsg" class="transition-message hidden"></div>
+    </div>
+</div>
+
+<script>
+    // ======================== DATOS DE EJERCICIOS ========================
+    const PUZZLES = [
+        { name: "✨ Nivel 1: Sol cálido", colorMap: { "1": "#F5C842", "3": "#F5813A", "9": "#6CC644" },
+          rows: [[1,4,6,9,2,3,1],[5,3,1,7,1,2,9],[4,9,5,3,6,8,1],[2,3,4,6,1,9,3],[1,3,5,9,2,1,3]] },
+        { name: "🌈 Nivel 2: Arcoíris", colorMap: { "1": "#F5C842", "2": "#E85D9A", "3": "#6CC644", "4": "#29B5E8", "5": "#F5813A", "6": "#E83B3B" },
+          rows: [[1,6,2,5,1,4,6],[3,2,1,5,4,6,2],[3,1,4,5,6,3,2],[1,5,2,6,3,4,1],[5,6,5,3,6,2,3]] },
+        { name: "🌙 Nivel 3: Blanco & Negro", colorMap: { "0": "#F5C842", "1": "#E85D9A" },
+          rows: [[1,0,1,1,0,1,0],[1,1,0,0,1,0,1],[1,0,1,1,0,0,1],[0,1,1,0,1,1,0],[0,0,0,1,0,1,0]] },
+        { name: "⭐ Nivel 4: Estrellas", colorMap: { "6": "#E85D9A", "9": "#6CC644" },
+          rows: [[6,9,6,9,6,9,6],[6,6,6,9,6,6,9],[9,9,6,9,6,9,9],[6,6,6,6,9,9,9],[9,6,9,6,6,9,6]] }
+    ];
+
+    let user = { nombre: '', grado: '', grupo: '' };
+    let cur = 0;                // índice del puzzle actual
+    let selColor = null;
+    let eraserMode = false;
+    let userColors = {};        // clave "r-c": color en hex
+    let errCount = 0, corrCount = 0;
+    let toastTimer = null;
+    let autoTransitionLock = false; // evitar transiciones múltiples
+
+    // Desbloqueo: guardar qué niveles están completos (porcentaje 100%)
+    let unlockedLevels = [true, false, false, false];  // el nivel 0 siempre desbloqueado
+    let levelCompleted = [false, false, false, false]; // si alguna vez se completó al 100% (permanente)
+
+    // ========== helpers ==========
+    function gk(r,c) { return r + '-' + c; }
+
+    function showToast(msg, type) {
+        clearTimeout(toastTimer);
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + type + ' show';
+        toastTimer = setTimeout(() => { t.className = 'toast'; }, 2500);
+    }
+
+    // total de celdas que tienen color asignado (colorable)
+    function totalColorable() {
+        const p = PUZZLES[cur];
+        let total = 0;
+        p.rows.forEach(row => {
+            row.forEach(num => { if (p.colorMap[String(num)]) total++; });
+        });
+        return total;
+    }
+
+    function isCorrectColor(num, colorHex) {
+        return PUZZLES[cur].colorMap[String(num)] === colorHex;
+    }
+
+    // Función para avanzar automáticamente al siguiente nivel
+    function avanzarAlSiguienteNivel() {
+        if (autoTransitionLock) return;
+        autoTransitionLock = true;
+        
+        const siguiente = cur + 1;
+        if (siguiente < PUZZLES.length && unlockedLevels[siguiente]) {
+            showToast(`🚀 ¡Avanzando automáticamente a ${PUZZLES[siguiente].name}!`, 'ok');
+            const msgDiv = document.getElementById('autoTransitionMsg');
+            msgDiv.textContent = `✨ Pasando al siguiente nivel... ✨`;
+            msgDiv.classList.remove('hidden');
+            setTimeout(() => {
+                loadPuzzle(siguiente);
+                msgDiv.classList.add('hidden');
+                autoTransitionLock = false;
+            }, 1200);
+        } else if (siguiente < PUZZLES.length && !unlockedLevels[siguiente]) {
+            // Esto no debería pasar porque al completar se desbloquea, pero por si acaso
+            unlockedLevels[siguiente] = true;
+            showToast(`🔓 ¡Nivel ${siguiente+1} desbloqueado! Cargando...`, 'ok');
+            setTimeout(() => {
+                loadPuzzle(siguiente);
+                autoTransitionLock = false;
+            }, 800);
+        } else {
+            // Ya no hay más niveles, ya se mostró el mensaje de felicitación global
+            autoTransitionLock = false;
+        }
+    }
+
+    function updateStats() {
+        const total = totalColorable();
+        const pct = total > 0 ? Math.round((corrCount / total) * 100) : 0;
+        document.getElementById('statCorr').textContent = corrCount;
+        document.getElementById('statErr').textContent = errCount;
+        document.getElementById('statPct').textContent = pct + '%';
+        document.getElementById('progLabel').textContent = corrCount + ' / ' + total;
+        const bar = document.getElementById('progBar');
+        bar.style.width = pct + '%';
+        if (pct === 100) bar.classList.add('complete');
+        else bar.classList.remove('complete');
+        
+        // verificar si completó el nivel actual al 100% (recién ahora)
+        if (pct === 100 && total > 0 && !levelCompleted[cur]) {
+            levelCompleted[cur] = true;
+            
+            // desbloquear siguiente nivel si existe
+            if (cur + 1 < PUZZLES.length && !unlockedLevels[cur + 1]) {
+                unlockedLevels[cur + 1] = true;
+                showToast(`🔓 ¡Nuevo nivel desbloqueado: ${PUZZLES[cur+1].name}!`, 'ok');
+                buildTabs();  // refrescar pestañas
+            }
+            
+            // Mostrar banner de nivel completado
+            const banner = document.getElementById('completeBanner');
+            banner.classList.remove('hidden');
+            const errorMsg = errCount === 0 ? '¡Perfecto, sin errores!' : `con ${errCount} error${errCount !== 1 ? 'es' : ''}.`;
+            document.getElementById('completeDetail').innerHTML = `✨ Lograste el 100% ${errorMsg} ✨<br>🔄 Pasando al siguiente nivel en unos segundos...`;
+            
+            showToast(`🎉 ¡Completaste ${PUZZLES[cur].name} al 100%!`, 'ok');
+            
+            // Verificar si completó TODOS los niveles
+            const allCompleted = levelCompleted.every((val, idx) => val === true);
+            if (allCompleted && cur === PUZZLES.length - 1) {
+                const finalBanner = document.getElementById('globalCongrats');
+                finalBanner.classList.remove('hidden');
+                showToast('🏅 ¡FELICIDADES! Completaste toda la experiencia 🏅', 'ok');
+                autoTransitionLock = false;
+                return;
+            }
+            
+            // Si no es el último nivel, avanzar automáticamente después de un breve delay
+            if (cur + 1 < PUZZLES.length) {
+                setTimeout(() => {
+                    avanzarAlSiguienteNivel();
+                }, 1800);
+            } else {
+                // Es el último nivel y ya se completó, mostrar mensaje final
+                const finalBanner = document.getElementById('globalCongrats');
+                finalBanner.classList.remove('hidden');
+                // Asegurar que el banner de completado se mantenga
+                const bannerFinal = document.getElementById('completeBanner');
+                if (bannerFinal) {
+                    bannerFinal.innerHTML = `<p>🎉 ¡FELICIDADES! 🎉</p><small>Completaste el desafío completo. ¡Eres un/a campeón/a!</small>`;
+                }
+                showToast('🏆 ¡HAS COMPLETADO TODOS LOS NIVELES! 🏆', 'ok');
+            }
+        }
+    }
+
+    // Verifica si el usuario puede cambiar a cierto nivel
+    function canAccessLevel(levelIdx) {
+        if (levelIdx === 0) return true;
+        return unlockedLevels[levelIdx] === true;
+    }
+
+    function loadPuzzle(idx) {
+        if (!canAccessLevel(idx)) {
+            showToast(`🔒 Debes completar el nivel anterior al 100% para desbloquear "${PUZZLES[idx].name}"`, 'warn');
+            return;
+        }
+        cur = idx;
+        // resetear estado del juego
+        selColor = null;
+        eraserMode = false;
+        userColors = {};
+        errCount = 0;
+        corrCount = 0;
+        
+        // Limpiar selección de borrador y estilos
+        const eraserBtn = document.getElementById('eraserBtn');
+        if (eraserBtn) eraserBtn.style.background = '';
+        document.querySelectorAll('.leg-c').forEach(c => c.classList.remove('sel'));
+        
+        // Ocultar banner de completado temporal y mensaje de transición
+        const banner = document.getElementById('completeBanner');
+        if (banner) banner.classList.add('hidden');
+        const transMsg = document.getElementById('autoTransitionMsg');
+        if (transMsg) transMsg.classList.add('hidden');
+        
+        // Actualizar UI de felicitación global si ya todos completados
+        const allCompletedFlag = levelCompleted.every(v => v === true);
+        const globalCongratsDiv = document.getElementById('globalCongrats');
+        if (allCompletedFlag && cur === PUZZLES.length-1) {
+            globalCongratsDiv.classList.remove('hidden');
+        } else {
+            globalCongratsDiv.classList.add('hidden');
+        }
+        
+        buildTabs();       // refrescar tabs con locks
+        renderLegend();
+        renderGrid();
+        updateStats();
+        updateToolInfo();
+    }
+
+    function renderLegend() {
+        const p = PUZZLES[cur];
+        const legDiv = document.getElementById('legend');
+        legDiv.innerHTML = '';
+        Object.entries(p.colorMap).forEach(([num, color]) => {
+            const circle = document.createElement('div');
+            circle.className = 'leg-c';
+            circle.style.backgroundColor = color;
+            circle.textContent = num;
+            circle.title = `Color número ${num}`;
+            circle.onclick = (e) => {
+                e.stopPropagation();
+                eraserMode = false;
+                const btn = document.getElementById('eraserBtn');
+                if (btn) btn.style.background = '';
+                selColor = { color: color, num: num };
+                document.querySelectorAll('.leg-c').forEach(c => c.classList.remove('sel'));
+                circle.classList.add('sel');
+                updateToolInfo();
+            };
+            legDiv.appendChild(circle);
+        });
+    }
+
+    function renderGrid() {
+        const p = PUZZLES[cur];
+        const gridDiv = document.getElementById('grid');
+        gridDiv.innerHTML = '';
+        p.rows.forEach((row, r) => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'grid-row';
+            row.forEach((num, c) => {
+                const cell = document.createElement('div');
+                cell.className = 'nc';
+                cell.textContent = num;
+                const key = gk(r,c);
+                const savedColor = userColors[key];
+                if (savedColor) {
+                    cell.style.backgroundColor = savedColor;
+                    cell.style.color = 'white';
+                    cell.style.borderColor = 'transparent';
+                    cell.classList.add('colored');
+                } else {
+                    cell.style.backgroundColor = '';
+                    cell.style.color = '';
+                    cell.style.borderColor = '';
+                    cell.classList.remove('colored');
+                }
+                cell.onclick = () => paintCircle(cell, r, c, num);
+                rowDiv.appendChild(cell);
+            });
+            gridDiv.appendChild(rowDiv);
+        });
+    }
+
+    function paintCircle(el, r, c, num) {
+        const key = gk(r,c);
+        const expectedColor = PUZZLES[cur].colorMap[String(num)];
+        
+        // Modo borrador
+        if (eraserMode) {
+            if (userColors[key]) {
+                const wasCorrect = isCorrectColor(num, userColors[key]);
+                if (wasCorrect) corrCount = Math.max(0, corrCount - 1);
+                delete userColors[key];
+                el.style.backgroundColor = '';
+                el.style.color = '';
+                el.style.borderColor = '';
+                el.classList.remove('colored');
+                updateStats();
+                showToast('🧽 Color eliminado', 'warn');
+            } else {
+                showToast('No hay color para borrar aquí', 'warn');
+            }
+            return;
+        }
+        
+        // Si no hay color seleccionado
+        if (!selColor) {
+            showToast('Selecciona un color de la leyenda primero', 'warn');
+            return;
+        }
+        
+        // Si el número no necesita color (no está en colorMap)
+        if (!expectedColor) {
+            showToast(`El número ${num} no necesita colorearse`, 'warn');
+            return;
+        }
+        
+        // Validar si el color seleccionado coincide con el esperado
+        if (selColor.color !== expectedColor) {
+            errCount++;
+            showToast(`❌ Error: el número ${num} no es de color ${selColor.num}`, 'err');
+            el.classList.add('error-flash');
+            setTimeout(() => el.classList.remove('error-flash'), 500);
+            updateStats();
+            return;
+        }
+        
+        // Pintado correcto
+        if (userColors[key] === selColor.color) {
+            showToast('Ya pintado correctamente', 'warn');
+            return;
+        }
+        
+        // Si ya había un color (previo) y era correcto, descontar
+        if (userColors[key] && isCorrectColor(num, userColors[key])) {
+            corrCount = Math.max(0, corrCount - 1);
+        }
+        
+        userColors[key] = selColor.color;
+        corrCount++;
+        el.style.backgroundColor = selColor.color;
+        el.style.color = 'white';
+        el.style.borderColor = 'transparent';
+        el.classList.add('colored');
+        updateStats();
+        showToast(`✔️ Número ${num} pintado correctamente`, 'ok');
+    }
+
+    function checkAll() {
+        const p = PUZZLES[cur];
+        let missing = 0;
+        let wrong = 0;
+        p.rows.forEach((row, r) => {
+            row.forEach((num, c) => {
+                const exp = p.colorMap[String(num)];
+                if (!exp) return;
+                const got = userColors[gk(r,c)];
+                if (!got) missing++;
+                else if (got !== exp) wrong++;
+            });
+        });
+        if (missing === 0 && wrong === 0) {
+            showToast('🎯 ¡Perfecto! Todos los colores correctos', 'ok');
+        } else {
+            let msg = '';
+            if (missing) msg += `⭕ Faltan ${missing} por pintar. `;
+            if (wrong) msg += `⚠️ ${wrong} con color incorrecto.`;
+            showToast(msg, 'warn');
+        }
+    }
+    
+    function resetPuzzle() {
+        // Reiniciar solo el nivel actual conservando los desbloqueos
+        userColors = {};
+        errCount = 0;
+        corrCount = 0;
+        selColor = null;
+        eraserMode = false;
+        const btn = document.getElementById('eraserBtn');
+        if (btn) btn.style.background = '';
+        document.querySelectorAll('.leg-c').forEach(c => c.classList.remove('sel'));
+        document.getElementById('completeBanner').classList.add('hidden');
+        renderGrid();
+        updateStats();
+        updateToolInfo();
+        showToast('Ejercicio reiniciado', 'ok');
+    }
+    
+    function toggleEraser() {
+        eraserMode = !eraserMode;
+        selColor = null;
+        document.querySelectorAll('.leg-c').forEach(c => c.classList.remove('sel'));
+        const btn = document.getElementById('eraserBtn');
+        if (eraserMode) {
+            btn.style.background = '#f3c2c2';
+            btn.style.borderColor = '#d46a6a';
+        } else {
+            btn.style.background = '';
+        }
+        updateToolInfo();
+    }
+    
+    function updateToolInfo() {
+        const ti = document.getElementById('toolInfo');
+        if (eraserMode) { ti.innerHTML = '🧽 Borrador activo'; return; }
+        if (selColor) { ti.innerHTML = `🎨 Pintando número ${selColor.num}`; return; }
+        ti.innerHTML = '🎨 Selecciona un color de arriba';
+    }
+    
+    function buildTabs() {
+        const tabsDiv = document.getElementById('tabs');
+        tabsDiv.innerHTML = '';
+        PUZZLES.forEach((p, idx) => {
+            const btn = document.createElement('button');
+            btn.textContent = p.name;
+            btn.className = 'tab';
+            if (idx === cur) btn.classList.add('active');
+            if (!canAccessLevel(idx)) {
+                btn.classList.add('locked');
+                btn.title = `🔒 Completa el nivel ${idx} al 100% para desbloquear`;
+            } else {
+                btn.onclick = () => loadPuzzle(idx);
+            }
+            tabsDiv.appendChild(btn);
+        });
+    }
+    
+    // Login mejorado
+    function doLogin() {
+        const nombre = document.getElementById('inNombre').value.trim();
+        const grado = document.getElementById('inGrado').value;
+        const grupo = document.getElementById('inGrupo').value;
+        let valid = true;
+        if (!nombre) { document.getElementById('errNombre').innerText = 'Ingresa tu nombre'; valid=false; } else { document.getElementById('errNombre').innerText = ''; }
+        if (!grado) { document.getElementById('errGrado').innerText = 'Selecciona grado'; valid=false; } else { document.getElementById('errGrado').innerText = ''; }
+        if (!grupo) { document.getElementById('errGrupo').innerText = 'Selecciona grupo'; valid=false; } else { document.getElementById('errGrupo').innerText = ''; }
+        if (!valid) return;
+        
+        user = { nombre, grado, grupo };
+        document.getElementById('uNombre').innerText = nombre;
+        document.getElementById('uGrado').innerText = grado;
+        document.getElementById('uGrupo').innerText = grupo;
+        
+        // Reiniciar progreso global de desbloqueos para el nuevo usuario (nuevo intento)
+        unlockedLevels = [true, false, false, false];
+        levelCompleted = [false, false, false, false];
+        cur = 0;
+        selColor = null;
+        eraserMode = false;
+        userColors = {};
+        errCount = 0;
+        corrCount = 0;
+        autoTransitionLock = false;
+        
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('gameScreen').classList.remove('hidden');
+        document.getElementById('globalCongrats').classList.add('hidden');
+        buildTabs();
+        loadPuzzle(0);
+    }
+    
+    function doLogout() {
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+    }
+    
+    // Inicializar listeners globales
+    window.doLogin = doLogin;
+    window.doLogout = doLogout;
+    window.toggleEraser = toggleEraser;
+    window.checkAll = checkAll;
+    window.resetPuzzle = resetPuzzle;
+</script>
+</body>
+</html>
